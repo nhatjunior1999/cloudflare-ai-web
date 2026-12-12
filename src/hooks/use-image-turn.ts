@@ -92,7 +92,7 @@ export const useImageTurn = (selectedModel: Model | undefined): ImageTurn => {
 
       const drafts: ReferenceImageDraft[] = [];
       for (const source of sources.slice(0, Math.max(0, availableSlots))) {
-        const compressed = await compressImageToBlob(source.blob);
+        const compressed = await compressImageToBlob(source.blob, profile.maxReferenceEdge);
         if (!compressed) {
           toast.add({
             title: translateNow("chatInput.imageUnsupported", {
@@ -118,7 +118,7 @@ export const useImageTurn = (selectedModel: Model | undefined): ImageTurn => {
         });
       }
     },
-    [profile.maxReferenceImages],
+    [profile.maxReferenceImages, profile.maxReferenceEdge],
   );
 
   const removeReferenceImage = useCallback((id: string) => {

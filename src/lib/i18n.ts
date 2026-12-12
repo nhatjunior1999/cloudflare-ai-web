@@ -8,6 +8,7 @@ import {
 } from "@/lib/error-codes";
 import { type Locale, readLocale } from "@/lib/locale";
 import { en, type MessageKey } from "@/locales/en";
+import { vi, viErrors } from "@/locales/vi";
 import { zhCN, zhCNErrors } from "@/locales/zh-CN";
 
 export type TranslateParams = ErrorParams;
@@ -19,10 +20,11 @@ export type CountKey = MessageKey extends infer Key
     : never
   : never;
 
-const DICTIONARIES: Record<Locale, Record<MessageKey, string>> = { en, "zh-CN": zhCN };
+const DICTIONARIES: Record<Locale, Record<MessageKey, string>> = { en, "zh-CN": zhCN, vi };
 const ERRORS: Record<Locale, Record<ErrorCode, string>> = {
   en: ERROR_MESSAGES,
   "zh-CN": zhCNErrors,
+  vi: viErrors,
 };
 
 const pluralRules = new Map<Locale, Intl.PluralRules>();

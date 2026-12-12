@@ -56,6 +56,7 @@ const WEB_FETCH_POLICY_KEYS = {
 const LANGUAGE_LABELS: Record<Exclude<LanguagePreference, "system">, string> = {
   "zh-CN": "简体中文",
   en: "English",
+  vi: "Tiếng Việt",
 };
 
 function GeneralSettings() {

@@ -1,7 +1,7 @@
 export const LANGUAGE_STORAGE_KEY = "cf-ai-language";
 export const LANGUAGE_CHANGE_EVENT = "cf-ai-language-change";
 
-export const LOCALES = ["en", "zh-CN"] as const;
+export const LOCALES = ["en", "zh-CN", "vi"] as const;
 export type Locale = (typeof LOCALES)[number];
 export type LanguagePreference = "system" | Locale;
 
@@ -24,6 +24,9 @@ export const resolveLocale = (
     const lower = language.toLowerCase();
     if (lower.startsWith("zh")) {
       return "zh-CN";
+    }
+    if (lower.startsWith("vi")) {
+      return "vi";
     }
     if (lower.startsWith("en")) {
       return "en";
@@ -67,4 +70,4 @@ export const writeLanguagePreference = (preference: LanguagePreference) => {
 };
 
 /** Inline pre-paint script that sets `<html lang>` before the bundle loads. */
-export const languageScript = `(function(){try{var p=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)});var l=p==="en"||p==="zh-CN"?p:null;if(!l){var a=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];l="en";for(var i=0;i<a.length;i++){var x=String(a[i]).toLowerCase();if(x.indexOf("zh")===0){l="zh-CN";break}if(x.indexOf("en")===0)break}}document.documentElement.lang=l;}catch(e){}})();`;
+export const languageScript = `(function(){try{var p=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)});var l=p==="en"||p==="zh-CN"||p==="vi"?p:null;if(!l){var a=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];l="en";for(var i=0;i<a.length;i++){var x=String(a[i]).toLowerCase();if(x.indexOf("zh")===0){l="zh-CN";break}if(x.indexOf("vi")===0){l="vi";break}if(x.indexOf("en")===0)break}}document.documentElement.lang=l;}catch(e){}})();`;

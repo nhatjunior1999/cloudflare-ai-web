@@ -114,6 +114,10 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) {
     return;
   }
+  // The batch page is a separate static page; never store it as the app shell.
+  if (url.pathname === "/batch" || url.pathname === "/batch.html") {
+    return;
+  }
   if (request.mode === "navigate") {
     event.respondWith(navigate(request));
   } else if (isAsset(url)) {

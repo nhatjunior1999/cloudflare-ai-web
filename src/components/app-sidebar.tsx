@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { MoreHorizontal, Plus, SettingsIcon } from "lucide-react";
+import { Images, MoreHorizontal, Plus, SettingsIcon } from "lucide-react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import LoadingIndicator from "@/components/loading-indicator";
@@ -168,6 +168,15 @@ const AppSidebar = () => {
                 nativeButton={false}
               >
                 <SettingsIcon />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={t("sidebar.batch")}
+                render={<a href="/batch" />}
+                nativeButton={false}
+              >
+                <Images />
               </Button>
 
               <Link to="/" className="ml-auto">

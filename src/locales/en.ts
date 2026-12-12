@@ -17,6 +17,7 @@ export const en = {
   "sidebar.last7Days": "Last 7 days",
   "sidebar.last30Days": "Last 30 days",
   "sidebar.earlier": "Earlier",
+  "sidebar.batch": "Batch images",
   "sidebar.settings": "Settings",
   "sidebar.newChat": "New Chat",
   "sidebar.deleteTitle": "Are you sure you want to delete this session?",

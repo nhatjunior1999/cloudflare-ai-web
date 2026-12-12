@@ -58,10 +58,13 @@ export interface ImageModelProfile {
   supportsNegativePrompt: boolean;
   /** Message key for a warning that the model is slow or costly. */
   highCostHint?: MessageKey;
+  /** Longest edge a reference image may have before the provider rejects it. */
+  maxReferenceEdge?: number;
 }
 
 const FLUX_2_DEV_PROFILE: ImageModelProfile = {
   family: "flux-2-dev",
+  maxReferenceEdge: 511,
   transport: "multipart",
   maxReferenceImages: MAX_REFERENCE_IMAGES,
   dimensions: { min: 256, max: 1536, step: 16, defaultWidth: 1024, defaultHeight: 1024 },
@@ -73,6 +76,7 @@ const FLUX_2_DEV_PROFILE: ImageModelProfile = {
 
 const FLUX_2_KLEIN_PROFILE: ImageModelProfile = {
   family: "flux-2-klein",
+  maxReferenceEdge: 511,
   transport: "multipart",
   maxReferenceImages: MAX_REFERENCE_IMAGES,
   dimensions: { min: 256, max: 1536, step: 16, defaultWidth: 1024, defaultHeight: 1024 },

@@ -19,6 +19,7 @@ export const zhCN: Record<MessageKey, string> = {
   "sidebar.last7Days": "最近 7 天",
   "sidebar.last30Days": "最近 30 天",
   "sidebar.earlier": "更早",
+  "sidebar.batch": "批量图片",
   "sidebar.settings": "设置",
   "sidebar.newChat": "新对话",
   "sidebar.deleteTitle": "确定要删除这个对话吗？",

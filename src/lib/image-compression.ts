@@ -59,6 +59,7 @@ const encodeJpeg = async (
  */
 export const compressImageToBlob = async (
   source: Blob,
+  maxEdge = Number.POSITIVE_INFINITY,
 ): Promise<{ blob: Blob; mediaType: string } | null> => {
   if (!source.type.startsWith("image/") || source.size > MAX_SOURCE_IMAGE_BYTES) {
     return null;
@@ -76,13 +77,17 @@ export const compressImageToBlob = async (
     const fitsAsIs =
       PASSTHROUGH_MEDIA_TYPES.has(source.type) &&
       source.size <= MAX_IMAGE_BYTES &&
-      Math.max(bitmap.width, bitmap.height) <= firstAttempt.maxLongEdge;
+      Math.max(bitmap.width, bitmap.height) <= Math.min(firstAttempt.maxLongEdge, maxEdge);
     if (fitsAsIs) {
       return { blob: source, mediaType: source.type };
     }
 
     for (const { maxLongEdge, quality } of getCompressionAttempts()) {
-      const { width, height } = fitWithinLongEdge(bitmap.width, bitmap.height, maxLongEdge);
+      const { width, height } = fitWithinLongEdge(
+        bitmap.width,
+        bitmap.height,
+        Math.min(maxLongEdge, maxEdge),
+      );
       const encoded = await encodeJpeg(bitmap, width, height, quality);
       if (encoded.size <= MAX_IMAGE_BYTES) {
         return { blob: encoded, mediaType: COMPRESSED_MEDIA_TYPE };
