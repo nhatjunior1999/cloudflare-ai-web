@@ -36,6 +36,17 @@ import { MAX_CUSTOM_INSTRUCTIONS_LENGTH } from "@/lib/settings";
 const BASE_CHAT_INSTRUCTIONS =
   "You are a helpful assistant. Follow the user's instructions carefully. Respond using Markdown. Reply in the language the user writes in.";
 
+/** A short reason shown to the owner, who has no easy way to read the Worker logs on a phone. */
+const describeError = (error: unknown) => {
+  const status = APICallError.isInstance(error) ? `${error.statusCode ?? "?"} ` : "";
+  const text = APICallError.isInstance(error)
+    ? error.responseBody || error.message
+    : error instanceof Error
+      ? error.message
+      : JSON.stringify(error);
+  return `${status}${String(text)}`.slice(0, 200);
+};
+
 const chatSchema = v.object({
   messages: v.pipe(v.array(v.unknown()), v.minLength(1), v.maxLength(MODEL_CONTEXT_MAX_MESSAGES)),
   model: v.pipe(v.string(), v.minLength(1)),
@@ -142,10 +153,13 @@ export async function POST(request: Request) {
   };
 
   const mapError = (error: unknown) => {
-    if (!personalGateway) {
-      return mapUpstreamError(error, { provider: catalogModel.provider });
-    }
     const unwrapped = RetryError.isInstance(error) && error.lastError ? error.lastError : error;
+    if (!personalGateway) {
+      const mapped = mapUpstreamError(error, { provider: catalogModel.provider });
+      return mapped.code === "providerError"
+        ? appError("providerErrorDetail", { detail: describeError(unwrapped) })
+        : mapped;
+    }
     return APICallError.isInstance(unwrapped)
       ? mapPersonalFailure(
           personalGateway,

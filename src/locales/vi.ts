@@ -382,6 +382,7 @@ export const viErrors: Record<ErrorCode, string> = {
   rateLimited: "Đã hết hạn mức miễn phí hôm nay hoặc gửi quá nhanh. Hạn mức làm mới lúc 07:00.",
   byokMissing: "Mô hình ngoài này chưa có khóa nhà cung cấp trong AI Gateway.",
   providerError: "Nhà cung cấp AI báo lỗi. Vui lòng thử lại.",
+  providerErrorDetail: "Nhà cung cấp AI báo lỗi ({detail}). Vui lòng thử lại.",
   personalNoGateway: "Trang này không có AI Gateway cho nhà cung cấp riêng. Hãy thêm của bạn.",
   personalKeyRequired: "Cần khóa API của bạn để dùng gateway của trang.",
   dynamicRoutesOwnGateway: "Dynamic Route chỉ dùng được qua AI Gateway của bạn.",

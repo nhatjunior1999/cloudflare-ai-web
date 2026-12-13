@@ -413,6 +413,7 @@ export const zhCNErrors: Record<ErrorCode, string> = {
   rateLimited: "已达到每日免费额度或网关速率限制。请稍后重试或换一个模型。",
   byokMissing: "这个外部模型没有在 AI Gateway 中配置有效的服务商 Key（BYOK）。",
   providerError: "AI 服务商返回了错误，请重试。",
+  providerErrorDetail: "AI 服务商返回了错误（{detail}），请重试。",
 
   personalNoGateway: "本部署没有为个人服务商提供 AI Gateway。请添加你自己的 AI Gateway。",
   personalKeyRequired: "个人服务商需要自己的 API Key 才能使用本部署的 AI Gateway。",

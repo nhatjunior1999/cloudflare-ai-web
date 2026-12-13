@@ -275,8 +275,8 @@ const ChatInput = ({
     }
   }, [imageMode]);
 
-  const onSendClick = () => {
-    switch (status) {
+  const onSendClick = (buttonStatus: ChatStatus) => {
+    switch (buttonStatus) {
       case "streaming":
         onStop?.();
         break;
@@ -764,30 +764,37 @@ const ChatInput = ({
                     </Tooltip>
                   )}
 
-                  <InputGroupButton
-                    size="icon-sm"
-                    variant="default"
-                    aria-label={
-                      status === "streaming"
-                        ? t("chatInput.stop")
-                        : status === "error"
-                          ? t("common.retry")
-                          : t("chatInput.send")
-                    }
-                    disabled={
-                      models.length === 0 ||
-                      uploadingDocument ||
-                      status === "submitted" ||
-                      (field.state.value.trim().length === 0 && status === "ready")
-                    }
-                    type={status === "ready" ? "submit" : "button"}
-                    onClick={onSendClick}
-                  >
-                    {status === "ready" && <ArrowUp />}
-                    {status === "submitted" && <Spinner />}
-                    {status === "streaming" && <Square className="fill-primary-foreground" />}
-                    {status === "error" && <RefreshCw />}
-                  </InputGroupButton>
+                  {(() => {
+                    // A failed response must not block the next message: typing brings Send back.
+                    const buttonStatus: ChatStatus =
+                      status === "error" && field.state.value.trim().length > 0 ? "ready" : status;
+                    return (
+                      <InputGroupButton
+                        size="icon-sm"
+                        variant="default"
+                        aria-label={
+                          buttonStatus === "streaming"
+                            ? t("chatInput.stop")
+                            : buttonStatus === "error"
+                              ? t("common.retry")
+                              : t("chatInput.send")
+                        }
+                        disabled={
+                          models.length === 0 ||
+                          uploadingDocument ||
+                          buttonStatus === "submitted" ||
+                          (field.state.value.trim().length === 0 && buttonStatus === "ready")
+                        }
+                        type={buttonStatus === "ready" ? "submit" : "button"}
+                        onClick={() => onSendClick(buttonStatus)}
+                      >
+                        {buttonStatus === "ready" && <ArrowUp />}
+                        {buttonStatus === "submitted" && <Spinner />}
+                        {buttonStatus === "streaming" && <Square className="fill-primary-foreground" />}
+                        {buttonStatus === "error" && <RefreshCw />}
+                      </InputGroupButton>
+                    );
+                  })()}
                 </div>
               </InputGroupAddon>
             </InputGroup>

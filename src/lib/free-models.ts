@@ -35,14 +35,19 @@ export const withThinkingDisabled = (modelId: string, baseFetch: Fetch): Fetch =
   if (!THINKING_MODEL_IDS.has(modelId)) {
     return baseFetch;
   }
-  return (input, init) => {
+  return async (input, init) => {
     if (typeof init?.body !== "string") {
       return baseFetch(input, init);
     }
     const body = JSON.parse(init.body) as Record<string, unknown>;
-    return baseFetch(input, {
+    const response = await baseFetch(input, {
       ...init,
       body: JSON.stringify({ ...body, chat_template_kwargs: { enable_thinking: false } }),
     });
+    // Out of quota would only fail again; anything else gets one try without the extra option.
+    if (response.ok || response.status === 429) {
+      return response;
+    }
+    return baseFetch(input, init);
   };
 };

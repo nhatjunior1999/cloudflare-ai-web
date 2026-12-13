@@ -44,6 +44,7 @@ export const ERROR_MESSAGES = {
   byokMissing:
     "This external model does not have a valid provider key (BYOK) configured in AI Gateway.",
   providerError: "The AI provider returned an error. Please try again.",
+  providerErrorDetail: "The AI provider returned an error ({detail}). Please try again.",
 
   personalNoGateway:
     "This deployment has no AI Gateway for Personal Providers. Add your own AI Gateway.",
