@@ -1,3 +1,4 @@
+import { PREFERRED_MODEL_IDS } from "@/lib/free-models";
 import * as v from "valibot";
 import {
   EMPTY_MODEL_LAYOUT,
@@ -125,7 +126,10 @@ export const pickSelectedModel = (
     return selected;
   }
   const type = models.find((model) => model.id === modelId)?.type ?? "Text Generation";
-  return visible.find((model) => model.type === type) ?? visible[0];
+  const preferred = PREFERRED_MODEL_IDS[type]
+    .map((id) => visible.find((model) => model.id === id))
+    .find((model) => model !== undefined);
+  return preferred ?? visible.find((model) => model.type === type) ?? visible[0];
 };
 
 export const getStoredModel = (models: Model[]) =>

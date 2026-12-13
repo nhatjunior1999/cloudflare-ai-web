@@ -13,6 +13,7 @@ import {
   MAX_REFERENCE_IMAGES,
   sanitizeImageParams,
 } from "@/lib/image-models";
+import { toEnglishImagePrompt } from "@/lib/image-prompt";
 import { getCatalogModel } from "@/lib/model-catalog";
 import {
   createPersonalImageRequest,
@@ -300,11 +301,16 @@ export async function POST(request: Request) {
 
   let runRequest: ReturnType<typeof createImageRunRequest>;
   try {
+    const credentials = getCloudflareCredentials();
     runRequest = createImageRunRequest({
-      ...getCloudflareCredentials(),
+      ...credentials,
       gateway: getCloudflareGatewayCredentials(),
       model,
-      prompt,
+      prompt: await toEnglishImagePrompt({
+        ...credentials,
+        prompt,
+        editing: referenceImages.length > 0,
+      }),
       params: sanitized.params,
       referenceImages,
       skipCache,

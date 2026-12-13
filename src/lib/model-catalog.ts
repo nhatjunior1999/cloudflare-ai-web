@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { getConfiguredKnowledgeBases } from "@/lib/ai-search";
 import { runInBackground } from "@/lib/background";
+import { PAID_ONLY_MODEL_IDS } from "@/lib/free-models";
 import {
   type AppCapabilities,
   getExternalModels,
@@ -233,6 +234,7 @@ const fetchTaskModels = async (task: CloudflareTask): Promise<Model[]> => {
       .filter(
         (model) =>
           normalizeTask(model.task.name) === expectedTask &&
+          !PAID_ONLY_MODEL_IDS.has(model.name) &&
           (type === "Text to Image" ? supportsPromptOnly(model) : isChatModel(model)),
       )
       .map((model) => [model.name, model]),

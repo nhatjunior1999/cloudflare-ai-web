@@ -101,6 +101,28 @@ export type ImageRequestResult =
 const getBlobExtension = (blob: Blob) =>
   blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
 
+const DEFAULT_EDGE = 1024;
+
+/** An edit left at the default square size follows the shape of the photo being edited. */
+export const matchReferenceShape = async (
+  params: NormalizedImageParams,
+  reference: Blob | undefined,
+): Promise<NormalizedImageParams> => {
+  if (!reference || params.width !== DEFAULT_EDGE || params.height !== DEFAULT_EDGE) {
+    return params;
+  }
+  try {
+    const bitmap = await createImageBitmap(reference);
+    const scale = DEFAULT_EDGE / Math.max(bitmap.width, bitmap.height);
+    const fit = (side: number) => Math.max(256, Math.round((side * scale) / 16) * 16);
+    const size = { width: fit(bitmap.width), height: fit(bitmap.height) };
+    bitmap.close();
+    return { ...params, ...size };
+  } catch {
+    return params;
+  }
+};
+
 /** Generates one image for a prompt; the image model sees only the prompt and its Reference Images. */
 export const requestImage = async ({
   prompt,
@@ -115,8 +137,11 @@ export const requestImage = async ({
   referenceImages: Blob[];
   skipCache: boolean;
 }): Promise<ImageRequestResult> => {
-  const requestParams = adaptImageParamsForModel(model, params);
   const references = referenceImages.slice(0, getImageModelProfile(model).maxReferenceImages);
+  const requestParams = await matchReferenceShape(
+    adaptImageParamsForModel(model, params),
+    references[0],
+  );
   const personal = getPersonalRequest(model, readPersonalProviders());
   if (model.source === "personal" && !personal) {
     return {

@@ -4,6 +4,7 @@ import { type AiGatewayOptions, createAiGateway, parseAiGatewayOptions } from "a
 import { createGoogleGenerativeAI } from "ai-gateway-provider/providers/google";
 import { createUnified } from "ai-gateway-provider/providers/unified";
 import { createWorkersAI } from "workers-ai-provider";
+import { withThinkingDisabled } from "@/lib/free-models";
 import { extractGatewayMetadata, ProviderConfigurationError } from "@/lib/gateway-errors";
 import type { Model } from "@/lib/models";
 import type { GatewayMetadata } from "@/lib/response-metadata";
@@ -53,13 +54,15 @@ const buildGatewayOptions = (
 });
 
 const getWorkersAIProvider = (
+  modelId: string,
   gatewayOptions: AiGatewayOptions,
   onGatewayMetadata?: (metadata: GatewayMetadata) => void,
 ) => {
   const credentials = getCloudflareCredentials();
   const gatewayCredentials = getCloudflareGatewayCredentials();
   if (!gatewayCredentials) {
-    return createWorkersAI({ ...credentials, fetch: createWorkersAIFetch() });
+    const fetch = withThinkingDisabled(modelId, createWorkersAIFetch());
+    return createWorkersAI({ ...credentials, fetch: fetch as typeof globalThis.fetch });
   }
 
   const { gatewayId, gatewayToken } = gatewayCredentials;
@@ -68,7 +71,7 @@ const getWorkersAIProvider = (
   return createWorkersAI({
     ...credentials,
     gateway: { id: gatewayId },
-    fetch: createWorkersAIFetch(async (input, init) => {
+    fetch: withThinkingDisabled(modelId, createWorkersAIFetch(async (input, init) => {
       const headers = new Headers(init?.headers);
       headers.set("cf-aig-authorization", `Bearer ${gatewayToken}`);
       for (const [key, value] of gatewayHeaders.entries()) {
@@ -80,7 +83,7 @@ const getWorkersAIProvider = (
         onGatewayMetadata?.(gatewayMeta);
       }
       return response;
-    }),
+    })) as typeof globalThis.fetch,
   });
 };
 
@@ -147,9 +150,11 @@ export const createChatModel = (
       };
     }
     case "workers-ai": {
-      const workerModel = getWorkersAIProvider(gatewayOptions, options.onGatewayMetadata).chat(
+      const workerModel = getWorkersAIProvider(
         catalogModel.id,
-      );
+        gatewayOptions,
+        options.onGatewayMetadata,
+      ).chat(catalogModel.id);
       return {
         model: catalogModel.reasoning
           ? wrapLanguageModel({

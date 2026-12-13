@@ -34,7 +34,7 @@ import type { Citation, GatewayMetadata, ResponseMetadata } from "@/lib/response
 import { MAX_CUSTOM_INSTRUCTIONS_LENGTH } from "@/lib/settings";
 
 const BASE_CHAT_INSTRUCTIONS =
-  "You are a helpful assistant. Follow the user's instructions carefully. Respond using Markdown.";
+  "You are a helpful assistant. Follow the user's instructions carefully. Respond using Markdown. Reply in the language the user writes in.";
 
 const chatSchema = v.object({
   messages: v.pipe(v.array(v.unknown()), v.minLength(1), v.maxLength(MODEL_CONTEXT_MAX_MESSAGES)),

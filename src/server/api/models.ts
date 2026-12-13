@@ -7,7 +7,7 @@ const CACHE_CONTROL_HEADER = "public, s-maxage=3600, stale-while-revalidate=8640
 
 export async function GET(request: Request) {
   const edgeCache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
-  const cacheKey = new Request(new URL("/api/models", request.url), { method: "GET" });
+  const cacheKey = new Request(new URL("/api/models?v=2", request.url), { method: "GET" });
 
   if (edgeCache) {
     try {
